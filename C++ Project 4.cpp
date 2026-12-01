@@ -1,37 +1,120 @@
 #include <iostream>
 #include <string>
 
-int const totalBusSeats = 50;
-int userSeats[totalBusSeats];
-std::string usernames[totalBusSeats];
-int total;
-
-void getUsername()
+struct Person
 {
-    std::string username = "";
+public:
+    std::string name;
+    int chosenSeats;
+};
 
-    for (int i = 0; i < totalBusSeats; i++)
+const int size = 50;
+int total, index;
+
+Person people[size];
+std::string welcome = "Hello, welcome to Speedway Bus Company.";
+std::string nameQuestion = "What is your name? ";
+std::string seatQuestion = " how many seats would you like to book? (enter 0 to terminate this reservation system): ";
+std::string enoughMessage = "There are enough seats available for ";
+std::string notEnoughMessage = "There are not enough seats available";
+std::string report = "Reports for the day:";
+std::string reservationDone = "There are no longer seats available, this session is over";
+
+#pragma region Welcome Display
+
+void displayWelcome(std::ostream& out, std::string& message)
+{
+    out << std::endl << message << std::endl;
+
+    return;
+}
+
+void askName(std::ostream& out, std::string& question)
+{
+    out << question;
+
+    return;
+}
+
+void askSeats(std::ostream& out, std::string& question, std::string customer_name)
+{
+    std::string greet = "Hello ";
+
+    out << greet << customer_name << question;
+
+    return;
+}
+
+#pragma endregion
+
+#pragma region Boolean Display
+
+void displayEnoughSeats(std::ostream& out, std::string& message, int& seat)
+{
+    out << std::endl << message << seat << std::endl;
+}
+
+void displayNotEnoughSeats(std::ostream& out, std::string& message)
+{
+    out << std::endl << message << std::endl;
+}
+
+#pragma endregion
+
+#pragma region Displaying Person Info
+
+void displayName(std::ostream& out)
+{
+    for (int i = 0; i < index; i++)
     {
-        std::cout << "Enter your name: ";
-        std::cin >> usernames[i];
-        
-        return;
+        out << "Name: " << people[i].name << std::endl;
     }
 }
 
-int getUserSeats()
+void displaySeats(std::ostream& out)
 {
-    for (int i = 0; i < totalBusSeats; i++)
+    for (int i = 0; i < index; i++)
     {
-        std::cout << "Enter amount of seats you want to reserve: ";
-        std::cin >> userSeats[i];
-        total += userSeats[i];
-
-        return total;
+        out << "Seats requested: " << people[i].chosenSeats << std::endl;
     }
+
 }
 
-bool checkSeats(int user_amount, int total_amount)
+void displayReports(std::ostream& out, std::string& message)
+{
+    out << std::endl << message << std::endl;
+}
+
+#pragma endregion
+
+#pragma region Retreive Input
+
+std::string getName(std::istream& is, std::string& name)
+{
+    is >> name;
+
+    return name;
+}
+
+int getSeats(std::istream& is, int& name)
+{
+    is >> name;
+
+    if (name == 0)
+    {
+        displayReports(std::cout, report);
+        displayName(std::cout);
+        displaySeats(std::cout);
+        exit(0);
+    }
+
+    return name;
+}
+
+#pragma endregion
+
+
+bool isSeatFull(int& user_amount, int total_amount)
 {
     if (user_amount > total_amount)
     {
@@ -43,35 +126,41 @@ bool checkSeats(int user_amount, int total_amount)
     }
 }
 
-void displayInterface()
+void increaseTotal(int& seat_amount)
 {
-    auto seats = getUserSeats();
+    total += seat_amount;
 
-    if (checkSeats(seats, totalBusSeats))
-    {
-        std::cout << "Not enough";
-    }
-    else
-    {
-        std::cout << "Enough";
-    }
+    return;
 }
 
-void displayMenu()
+void displayInterface()
 {
-    /*
-    for (int i = 0; i < total; i++)
+    while (total < size)
     {
-        std::cout << userSeats[total];
+        displayWelcome(std::cout, welcome);
+
+        askName(std::cout, nameQuestion);
+        auto name = getName(std::cin, people[index].name);
+
+        askSeats(std::cout, seatQuestion, name);
+        auto seat = getSeats(std::cin, people[index].chosenSeats);
+
+        increaseTotal(seat);
+        ++index;
+
+        if (isSeatFull(total, size))
+            displayNotEnoughSeats(std::cout, notEnoughMessage);
+        else
+            displayEnoughSeats(std::cout, enoughMessage, seat);
     }
-    */
-    std::cout << userSeats[total];
+
+    displayNotEnoughSeats(std::cout, reservationDone);
+    displayReports(std::cout,report);
+    displayName(std::cout);
+    displaySeats(std::cout);
 }
 
 int main()
 {
-    getUsername();
     displayInterface();
-    displayMenu();
 }
-
