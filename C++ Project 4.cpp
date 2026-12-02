@@ -22,13 +22,6 @@ std::string reservationDone = "There are no longer seats available, this session
 
 #pragma region Welcome Display
 
-void displayWelcome(std::ostream& out, std::string& message)
-{
-    out << std::endl << message << std::endl;
-
-    return;
-}
-
 void askName(std::ostream& out, std::string& question)
 {
     out << question;
@@ -36,7 +29,7 @@ void askName(std::ostream& out, std::string& question)
     return;
 }
 
-void askSeats(std::ostream& out, std::string& question, std::string customer_name)
+void askSeats(std::ostream& out, std::string& question, std::string& customer_name)
 {
     std::string greet = "Hello ";
 
@@ -47,42 +40,38 @@ void askSeats(std::ostream& out, std::string& question, std::string customer_nam
 
 #pragma endregion
 
-#pragma region Boolean Display
+#pragma region Display
 
-void displayEnoughSeats(std::ostream& out, std::string& message, int& seat)
-{
-    out << std::endl << message << seat << std::endl;
-}
-
-void displayNotEnoughSeats(std::ostream& out, std::string& message)
+void displayMessage(std::ostream& out, std::string& message)
 {
     out << std::endl << message << std::endl;
+
+    return;
+}
+
+void displayMessage(std::ostream& out, std::string& message, int& seat)
+{
+    out << std::endl << message << seat << std::endl;
 }
 
 #pragma endregion
 
 #pragma region Displaying Person Info
 
-void displayName(std::ostream& out)
+void displayInfo(std::ostream& out, std::string name)
 {
     for (int i = 0; i < index; i++)
     {
-        out << "Name: " << people[i].name << std::endl;
+        out << "Name: " << name << std::endl;
     }
 }
 
-void displaySeats(std::ostream& out)
+void displayInfo(std::ostream& out, int& seat)
 {
     for (int i = 0; i < index; i++)
     {
-        out << "Seats requested: " << people[i].chosenSeats << std::endl;
+        out << "Requested seats: " << seat << std::endl;
     }
-
-}
-
-void displayReports(std::ostream& out, std::string& message)
-{
-    out << std::endl << message << std::endl;
 }
 
 #pragma endregion
@@ -102,9 +91,9 @@ int getSeats(std::istream& is, int& name)
 
     if (name == 0)
     {
-        displayReports(std::cout, report);
-        displayName(std::cout);
-        displaySeats(std::cout);
+        displayMessage(std::cout, report);
+        displayInfo(std::cout, people[index].name);
+        displayInfo(std::cout, people[index].chosenSeats);
         exit(0);
     }
 
@@ -112,7 +101,6 @@ int getSeats(std::istream& is, int& name)
 }
 
 #pragma endregion
-
 
 bool isSeatFull(int& user_amount, int total_amount)
 {
@@ -137,7 +125,7 @@ void displayInterface()
 {
     while (total < size)
     {
-        displayWelcome(std::cout, welcome);
+        displayMessage(std::cout, welcome);
 
         askName(std::cout, nameQuestion);
         auto name = getName(std::cin, people[index].name);
@@ -149,15 +137,15 @@ void displayInterface()
         ++index;
 
         if (isSeatFull(total, size))
-            displayNotEnoughSeats(std::cout, notEnoughMessage);
+            displayMessage(std::cout, notEnoughMessage);
         else
-            displayEnoughSeats(std::cout, enoughMessage, seat);
+            displayMessage(std::cout, enoughMessage, seat);
     }
 
-    displayNotEnoughSeats(std::cout, reservationDone);
-    displayReports(std::cout,report);
-    displayName(std::cout);
-    displaySeats(std::cout);
+    displayMessage(std::cout, reservationDone);
+    displayMessage(std::cout,report);
+    displayInfo(std::cout, people[index].name);
+    displayInfo(std::cout, people[index].chosenSeats);
 }
 
 int main()
